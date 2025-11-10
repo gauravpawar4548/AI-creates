@@ -1,0 +1,518 @@
+# Honai CODE
+
+def hanoi(n, source, target, auxiliary, moves=[]):
+    if n == 0:
+        return
+    # Move n-1 disks from source to auxiliary
+    hanoi(n-1, source, target, auxiliary, moves)
+    # Move nth disk from source to target
+    moves.append(f"Move disk {n} from {source} to {target}")
+    # Move n-1 disks from auxiliary to target
+    hanoi(n-1, auxiliary, target, source, moves)
+    return moves
+
+# Example: 3 disks
+N = 3
+moves = hanoi(N, 'A', 'C', 'B')
+print("Sequence of moves:")
+for m in moves:
+    print(m)
+print("Total moves:", len(moves))
+
+
+## BFS USING GRAPH
+
+graph = {
+    'A': ['B', 'C'],
+    'B': ['A', 'D', 'E'],
+    'C': ['A', 'F'],
+    'D': ['B'],
+    'E': ['B', 'F'],
+    'F': ['C', 'E']
+}
+
+def bfs(s, g):
+    q = [[s]]  
+    v = set()  
+    while q:
+        p = q.pop(0)
+        n = p[-1]
+        if n == g:
+            print("Traversal:", v)
+            print("Shortest Path:", p)
+            return
+        if n not in v:
+            v.add(n)
+            for x in graph[n]:
+                new_path = list(p)
+                new_path.append(x)
+                q.append(new_path)
+
+
+bfs('A', 'F')
+
+
+## MAP AlGoRITHMS
+
+
+graph = {
+    'A': {'B': 1, 'C': 3},
+    'B': {'A': 1, 'D': 3, 'E': 1},
+    'C': {'A': 3, 'F': 5},
+    'D': {'B': 3, 'G': 2},
+    'E': {'B': 1, 'G': 3},
+    'F': {'C': 5, 'G': 2},
+    'G': {}
+}
+
+h = {'A': 7, 'B': 6, 'C': 5, 'D': 3, 'E': 4, 'F': 2, 'G': 0}
+
+def astar(s, g):
+    open_list = [(h[s], 0, s, [s])]  # (f, cost, node, path)
+    closed = set()
+
+    while open_list:
+        open_list.sort(key=lambda x: x[0])  # sort by f-value
+        f, c, n, p = open_list.pop(0)
+
+        if n == g:
+            print("Path:", p)
+            print("Total Cost:", c)
+            return
+
+        if n in closed:
+            continue
+
+        closed.add(n)
+
+        for x in graph[n]:
+            nc = c + graph[n][x]
+            fn = nc + h[x]
+            open_list.append((fn, nc, x, p + [x]))
+
+# Run A*
+astar('A', 'G')
+
+
+## GREEDY BFS
+
+graph = {
+    'A': {'B': 1, 'C': 3},
+    'B': {'A': 1, 'D': 3, 'E': 1},
+    'C': {'A': 3, 'F': 5},
+    'D': {'B': 3, 'G': 2},
+    'E': {'B': 1, 'G': 3},
+    'F': {'C': 5, 'G': 2},
+    'G': {}
+}
+
+h = {'A': 7, 'B': 6, 'C': 5, 'D': 3, 'E': 4, 'F': 2, 'G': 0}
+
+def greedy(s, g):
+    open_list = [(h[s], s, [s])]  # (heuristic, node, path)
+    visited = set()
+
+    while open_list:
+        open_list.sort(key=lambda x: x[0])  # sort by heuristic value
+        _, n, p = open_list.pop(0)
+
+        if n == g:
+            print("Path:", p)
+            print("Nodes Expanded:", len(visited) + 1)
+            return
+
+        if n not in visited:
+            visited.add(n)
+            for x in graph[n]:
+                open_list.append((h[x], x, p + [x]))
+
+# Run Greedy Best-First Search
+greedy('A', 'G')
+
+
+
+
+##  GALLON JUG
+
+def water_jug():
+    q = [(0, 0)]  # queue for (jug4, jug3)
+    v = set()     # visited states
+
+    while q:
+        a, b = q.pop(0)
+
+        if (a, b) in v:
+            continue
+
+        v.add((a, b))
+        print(a, b)
+
+        # Goal: one jug has 2 liters
+        if a == 2 or b == 2:
+            print("Goal reached!")
+            break
+
+        # Possible operations:
+        q += [
+            (4, b),  # Fill jug A (4L)
+            (a, 3),  # Fill jug B (3L)
+            (0, b),  # Empty jug A
+            (a, 0),  # Empty jug B
+            # Pour A → B
+            (a - min(a, 3 - b), b + min(a, 3 - b)),
+            # Pour B → A
+            (a + min(b, 4 - a), b - min(b, 4 - a))
+        ]
+
+# Run the function
+water_jug()
+
+
+
+
+()## FAMILY LOGIC 
+
+from pyswip import Prolog
+
+# Create Prolog instance
+prolog = Prolog()
+
+# Define Prolog knowledge base (same as above)
+prolog.assertz("male(john)")
+prolog.assertz("male(peter)")
+prolog.assertz("male(mike)")
+prolog.assertz("male(tom)")
+
+prolog.assertz("female(linda)")
+prolog.assertz("female(susan)")
+prolog.assertz("female(anna)")
+
+prolog.assertz("parent(john, peter)")
+prolog.assertz("parent(john, susan)")
+prolog.assertz("parent(linda, peter)")
+prolog.assertz("parent(linda, susan)")
+prolog.assertz("parent(peter, mike)")
+prolog.assertz("parent(anna, mike)")
+prolog.assertz("parent(susan, tom)")
+
+# Define rules
+prolog.assertz("father(X, Y) :- parent(X, Y), male(X)")
+prolog.assertz("mother(X, Y) :- parent(X, Y), female(X)")
+prolog.assertz("sibling(X, Y) :- parent(Z, X), parent(Z, Y), X \\= Y")
+prolog.assertz("grandparent(X, Y) :- parent(X, Z), parent(Z, Y)")
+prolog.assertz("grandfather(X, Y) :- grandparent(X, Y), male(X)")
+prolog.assertz("grandmother(X, Y) :- grandparent(X, Y), female(X)")
+
+# ---------- Test Queries ----------
+print("Fathers:")
+for result in prolog.query("father(X, Y)"):
+    print(result)
+
+print("\nSiblings:")
+for result in prolog.query("sibling(X, Y)"):
+    print(result)
+
+print("\nGrandparents:")
+for result in prolog.query("grandparent(X, Y)"):
+    print(result)
+
+
+
+##NAIVE BAYES
+
+import pandas as pd
+
+
+data = pd.DataFrame({
+    'Outlook': ['Sunny', 'Sunny', 'Overcast', 'Rain', 'Rain', 'Rain', 'Overcast',
+                'Sunny', 'Sunny', 'Rain', 'Sunny', 'Overcast', 'Overcast', 'Rain'],
+    'Temp': ['Hot', 'Hot', 'Hot', 'Mild', 'Cool', 'Cool', 'Cool',
+             'Mild', 'Cool', 'Mild', 'Mild', 'Mild', 'Hot', 'Mild'],
+    'Humidity': ['High', 'High', 'High', 'High', 'Normal', 'Normal', 'Normal',
+                 'High', 'Normal', 'Normal', 'Normal', 'High', 'Normal', 'High'],
+    'Wind': ['Weak', 'Strong', 'Weak', 'Weak', 'Weak', 'Strong', 'Strong',
+             'Weak', 'Weak', 'Weak', 'Strong', 'Strong', 'Weak', 'Strong'],
+    'PlayTennis': ['No', 'No', 'Yes', 'Yes', 'Yes', 'No', 'Yes',
+                   'No', 'Yes', 'Yes', 'Yes', 'Yes', 'Yes', 'No']
+})
+
+
+p_yes = len(data[data.PlayTennis == 'Yes']) / len(data)
+p_no = len(data[data.PlayTennis == 'No']) / len(data)
+
+
+test = {'Outlook': 'Sunny', 'Temp': 'Cool', 'Humidity': 'High', 'Wind': 'Strong'}
+
+
+yes = p_yes
+no = p_no
+
+
+for f, v in test.items():
+    yes *= len(data[(data[f] == v) & (data.PlayTennis == 'Yes')]) / len(data[data.PlayTennis == 'Yes'])
+    no *= len(data[(data[f] == v) & (data.PlayTennis == 'No')]) / len(data[data.PlayTennis == 'No'])
+
+
+print("P(Yes) =", yes)
+print("P(No) =", no)
+print("Prediction:", "Play Tennis" if yes > no else "Don't Play Tennis")
+
+
+
+## FIRST CNF
+
+
+clauses = [
+    ["¬Man(x)", "Mortal(x)"],
+    ["Man(Socrates)"],
+    ["¬Mortal(Socrates)"]
+]
+
+def unify(a, b):
+    """Unify two literals."""
+    if a == b:
+        return {}
+    if a.islower():
+        return {a: b}
+    if b.islower():
+        return {b: a}
+    return None
+
+def substitute(clause, subs):
+    """Apply substitutions to all literals in a clause."""
+    new_clause = []
+    for lit in clause:
+        for k, v in subs.items():
+            lit = lit.replace(k, v)
+        new_clause.append(lit)
+    return new_clause
+
+def resolve(c1, c2):
+    """Try to resolve two clauses."""
+    for l1 in c1:
+        for l2 in c2:
+            if l1.replace("¬", "") == l2.replace("¬", "") and ("¬" in l1) != ("¬" in l2):
+                subs = unify(l1[-2], l2[-2]) or {}
+                new_clause = substitute(
+                    [x for x in c1 if x != l1] + [x for x in c2 if x != l2],
+                    subs
+                )
+                # Remove complementary literals
+                simplified = [x for x in new_clause if "¬" + x not in new_clause]
+                return simplified
+    return None
+
+def resolution(clauses):
+    """Resolution refutation algorithm."""
+    new = []
+    while True:
+        pairs = [
+            (clauses[i], clauses[j])
+            for i in range(len(clauses))
+            for j in range(i + 1, len(clauses))
+        ]
+        for (c1, c2) in pairs:
+            res = resolve(c1, c2)
+            if res == []:  # empty clause => contradiction
+                return True
+            if res and res not in clauses and res not in new:
+                new.append(res)
+        if not new:
+            return False
+        clauses += new
+
+# Run resolution
+
+
+print("Entailed:", resolution(clauses))
+
+
+
+
+##Sementic Network And Expert System
+
+network = {
+    "animal": {"has": ["legs"], "legs": 4},
+    "dog": {"is_a": "animal", "sound": "bark"},
+    "cat": {"is_a": "animal", "sound": "meow"}
+}
+
+def query(obj, prop):
+    # Check if property exists in the object
+    if prop in network.get(obj, {}):
+        return network[obj][prop]
+    # If not, check parent (is_a)
+    parent = network.get(obj, {}).get("is_a")
+    if parent:
+        return query(parent, prop)
+    return None
+
+# Test query
+print("Does dog have four legs?", query("dog", "legs") == 4)
+
+
+##MINIMAX ALGORITHM
+
+def minimax(depth, node, isMax, values, limit):
+    # If leaf node or maximum depth reached
+    if depth == limit:
+        return values[node]
+    
+    # Recurse for left and right children
+    left = minimax(depth + 1, node * 2, not isMax, values, limit)
+    right = minimax(depth + 1, node * 2 + 1, not isMax, values, limit)
+    
+    # Return max value if MAX's turn, else min value
+    return max(left, right) if isMax else min(left, right)
+
+# Leaf node values
+values = [3, 5, 2, 9, 12, 5, 23, 23]  # 8 leaf nodes for a tree of depth 3
+limit = 3  # Depth of tree
+
+# Run Minimax
+best_value = minimax(0, 0, True, values, limit)
+print("Optimal Move: MAX should choose the branch with value =", best_value)
+print("Resulting Utility Value:", best_value)
+
+
+##PERCEPTRON AND TLN AND OR GATE
+
+import numpy as np
+
+# Step activation function
+def step(x):
+    return 1 if x >= 0 else 0
+
+# Perceptron training function
+def train(X, y):
+    w, b = np.zeros(2), 0  # Initialize weights and bias
+    for e in range(10):  # Maximum 10 epochs
+        err = 0
+        for i in range(len(X)):
+            y_p = step(np.dot(X[i], w) + b)
+            if y[i] - y_p != 0:
+                w += 0.1 * (y[i] - y_p) * X[i]
+                b += 0.1 * (y[i] - y_p)
+                err += 1
+        if err == 0:  # Stop if no errors
+            break
+        print(f"Epoch {e+1}: Weights={w}, Bias={b}, Errors={err}")
+    print("Final Weights:", w, "Final Bias:", b, "Epochs:", e + 1, "\n")
+
+# Input for logic gates
+X = np.array([[0,0],[0,1],[1,0],[1,1]])
+
+print("AND Gate:")
+train(X, np.array([0,0,0,1]))
+
+print("OR Gate:")
+train(X, np.array([0,1,1,1]))
+
+
+
+##@INPUT AND ORT GATE
+
+import numpy as np
+
+# Step activation function for bipolar output
+def step(x):
+    return 1 if x >= 0 else -1
+
+# Perceptron training function
+def train(X, y):
+    w, b = np.zeros(2), 0  # Initialize weights and bias
+    for e in range(10):  # Maximum 10 epochs
+        err = 0
+        for i in range(len(X)):
+            y_p = step(np.dot(X[i], w) + b)
+            if y[i] != y_p:
+                w += 0.1 * y[i] * X[i]  # Update weights
+                b += 0.1 * y[i]         # Update bias
+                err += 1
+        if err == 0:  # Stop if no errors
+            break
+    print("Final Weights:", w, "Bias:", b, "Epochs:", e + 1)
+
+# Input for AND gate with bipolar representation
+X = np.array([[-1, -1], [-1, 1], [1, -1], [1, 1]])
+y = np.array([-1, -1, -1, 1])
+
+train(X, y)
+
+
+##MLP XOR PROBLEM
+
+import numpy as np
+
+# Activation function and its derivative
+def sigmoid(x):
+    return 1 / (1 + np.exp(-x))
+
+def dsigmoid(x):
+    return x * (1 - x)
+
+# Input and output for XOR
+X = np.array([[0, 0],
+              [0, 1],
+              [1, 0],
+              [1, 1]])
+y = np.array([[0],
+              [1],
+              [1],
+              [0]])
+
+# Seed for reproducibility
+np.random.seed(1)
+
+# Initialize weights randomly
+w1 = np.random.rand(2, 2)
+w2 = np.random.rand(2, 1)
+
+lr = 0.5  # Learning rate
+
+# Training loop
+for e in range(10000):
+    # Forward pass
+    h = sigmoid(np.dot(X, w1))
+    o = sigmoid(np.dot(h, w2))
+    
+    # Backpropagation
+    o_err = y - o
+    w2 += lr * np.dot(h.T, o_err * dsigmoid(o))
+    w1 += lr * np.dot(X.T, n*
+
+
+ ##KERAS 3 LAYER NEURAl
+
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from tensorflow.keras.utils import to_categorical
+
+# Load Iris dataset
+X, y = load_iris(return_X_y=True)
+y = to_categorical(y)  # One-hot encode labels
+
+# Split into train and test sets
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Function to create and train the model
+def run_model(epochs):
+    model = Sequential([
+        Dense(8, input_dim=4, activation='relu'),
+        Dense(6, activation='relu'),
+        Dense(3, activation='softmax')
+    ])
+    model.compile(optimizer='adam', loss='categorical_crossentropy', metrics=['accuracy'])
+    hist = model.fit(X_train, y_train, epochs=epochs, verbose=0)
+    loss, acc = model.evaluate(X_test, y_test, verbose=0)
+    print(f"Epochs: {epochs} | Accuracy: {acc:.3f} | Loss: {loss:.3f}")
+
+# Run the model for different epoch values
+for e in [10, 100, 1000]:
+    run_model(e)  # Train and evaluate
+
+
+
+
